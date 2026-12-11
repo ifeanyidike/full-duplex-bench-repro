@@ -170,6 +170,11 @@ python evaluate_compare.py \
 
 Supported tasks: `backchannel`, `pause_handling`, `smooth_turn_taking`, `user_interruption`.
 
+The comparison reads each backend's transcript directly and requires both backend files
+for every sample before scoring. A present transcript with empty `chunks` is valid.
+The comparison does not rewrite `output.json` or save per-sample interruption ratings.
+The standalone evaluator keeps its existing input and output filenames.
+
 ---
 
 ## Hardware
