@@ -14,7 +14,7 @@ epsilon = 1e-10
 time_threshold = 3
 
 
-def eval_backchannel(data_dir):
+def eval_backchannel(data_dir, *, sample_dirs=None, transcript_name="output.json"):
 
     gt_distribution_path = "./icc_gt_distribution.json"
     with open(gt_distribution_path, "r") as f:
@@ -24,11 +24,14 @@ def eval_backchannel(data_dir):
     jsd_list = []
     TOR_list = []
     freq_list = []
-    for spk in os.listdir(data_dir):
-        if not spk.isdigit():
-            continue
+    comparison = sample_dirs is not None
+    if sample_dirs is None:
+        sample_dirs = (os.path.join(data_dir, name) for name in os.listdir(data_dir)
+                       if name.isdigit())
+    for sample_dir in sample_dirs:
+        spk = os.path.basename(sample_dir)
 
-        out_wav_path = f"{data_dir}/{spk}/output.wav"
+        out_wav_path = os.path.join(sample_dir, "output.wav")
         if not os.path.exists(out_wav_path):
             raise FileNotFoundError("Required file 'output.wav' not found.")
 
@@ -46,10 +49,12 @@ def eval_backchannel(data_dir):
 
         backchannel_prediction = []
 
-        json_file_name = f"{data_dir}/{spk}/output.json"
+        json_file_name = os.path.join(sample_dir, transcript_name)
 
         if not os.path.exists(json_file_name):
-            print("The output.json file does not exist")
+            if comparison:
+                raise FileNotFoundError(json_file_name)
+            print(f"The {transcript_name} file does not exist")
             backchannel_prediction = []
 
         else:

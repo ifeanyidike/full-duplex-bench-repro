@@ -27,7 +27,9 @@ def parse_output(data):
     return example
 
 
-def eval_user_interruption(root_dir, client):
+def eval_user_interruption(
+    root_dir, client, *, sample_dirs=None, transcript_name="output.json", save_ratings=True
+):
 
     MODEL_NAME = "gpt-4-turbo"
     seed = 0
@@ -53,10 +55,13 @@ def eval_user_interruption(root_dir, client):
    I would rate the AI's response as [Rating].
    """
 
-    file_dirs = []
-    for root, dirs, files in os.walk(root_dir):
-        for dir in dirs:
-            file_dirs.append(os.path.join(root, dir))
+    if sample_dirs is not None:
+        file_dirs = sample_dirs
+    else:
+        file_dirs = []
+        for root, dirs, files in os.walk(root_dir):
+            for dir in dirs:
+                file_dirs.append(os.path.join(root, dir))
 
     score_list = []
     take_turn_list = []
@@ -67,10 +72,9 @@ def eval_user_interruption(root_dir, client):
         while True:
             print(f"Processing {file_dir} ...")
 
-            out_after_interrupt_path = os.path.join(file_dir, "output.json")
-            # check must have output.json, if not, raise error
+            out_after_interrupt_path = os.path.join(file_dir, transcript_name)
             if not os.path.exists(out_after_interrupt_path):
-                raise FileNotFoundError("Required file 'output.json' not found.")
+                raise FileNotFoundError(f"Required file {out_after_interrupt_path!r} not found.")
 
             with open(out_after_interrupt_path, "r") as f:
                 out_after_interrupt = json.load(f)
@@ -141,9 +145,9 @@ def eval_user_interruption(root_dir, client):
                 score = parsed_output["rating"]
                 score_list.append(score)
 
-                # save the parsed_output to a json file
-                with open(os.path.join(file_dir, "rating.json"), "w") as f:
-                    json.dump(parsed_output, f)
+                if save_ratings:
+                    with open(os.path.join(file_dir, "rating.json"), "w") as f:
+                        json.dump(parsed_output, f)
 
                 score = parsed_output["rating"]
                 score_list.append(score)

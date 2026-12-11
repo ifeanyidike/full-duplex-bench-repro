@@ -12,18 +12,21 @@ def remove_punctuation(text: str) -> str:
     return re.sub(r"[^\w\s\[\]]", "", text)
 
 
-def eval_pause_handling(data_dir):
-    audio_output_files = []
+def eval_pause_handling(data_dir, *, sample_dirs=None, transcript_name="output.json"):
+    if sample_dirs is not None:
+        audio_output_files = [os.path.join(path, transcript_name) for path in sample_dirs]
+    else:
+        audio_output_files = []
 
-    for folder in os.listdir(data_dir):
-        if folder.endswith(".DS_Store"):
-            continue
-        if folder.endswith(".md"):
-            continue
+        for folder in os.listdir(data_dir):
+            if folder.endswith(".DS_Store"):
+                continue
+            if folder.endswith(".md"):
+                continue
 
-        for file_o in os.listdir(os.path.join(data_dir, folder)):
-            if file_o.endswith("output.json"):
-                audio_output_files.append(os.path.join(data_dir, folder, file_o))
+            for file_o in os.listdir(os.path.join(data_dir, folder)):
+                if file_o.endswith(transcript_name):
+                    audio_output_files.append(os.path.join(data_dir, folder, file_o))
 
     take_turn_list = []
 
