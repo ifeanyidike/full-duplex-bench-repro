@@ -16,22 +16,30 @@ def round_to_quarter(number):
     return round(number * 4) / 4
 
 
-def eval_smooth_turn_taking(data_dir):
+def eval_smooth_turn_taking(data_dir, *, sample_dirs=None, transcript_name="output.json"):
     audio_input_files = []
     audio_output_files = []
 
-    for folder in os.listdir(data_dir):
-        if folder.endswith(".DS_Store"):
-            continue
-        if folder.endswith(".md"):
-            continue
+    if sample_dirs is not None:
+        for path in sample_dirs:
+            metadata = [name for name in os.listdir(path) if name.endswith("turn_taking.json")]
+            if len(metadata) != 1:
+                raise ValueError(f"Expected one turn_taking.json file in {path}, found {len(metadata)}")
+            audio_input_files.append(os.path.join(path, metadata[0]))
+            audio_output_files.append(os.path.join(path, transcript_name))
+    else:
+        for folder in os.listdir(data_dir):
+            if folder.endswith(".DS_Store"):
+                continue
+            if folder.endswith(".md"):
+                continue
 
-        for file_o in os.listdir(os.path.join(data_dir, folder)):
-            if file_o.endswith("output.json"):
-                audio_output_files.append(os.path.join(data_dir, folder, file_o))
-                for file_i in os.listdir(os.path.join(data_dir, folder)):
-                    if file_i.endswith("turn_taking.json"):
-                        audio_input_files.append(os.path.join(data_dir, folder, file_i))
+            for file_o in os.listdir(os.path.join(data_dir, folder)):
+                if file_o.endswith(transcript_name):
+                    audio_output_files.append(os.path.join(data_dir, folder, file_o))
+                    for file_i in os.listdir(os.path.join(data_dir, folder)):
+                        if file_i.endswith("turn_taking.json"):
+                            audio_input_files.append(os.path.join(data_dir, folder, file_i))
 
     take_turn_list = []
     latency_list = []
